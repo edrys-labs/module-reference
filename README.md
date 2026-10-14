@@ -3,8 +3,8 @@
 A module for developers of Edrys modules. Add it to any class to see what the
 [Edrys module API](https://github.com/edrys-labs/edrys-Lite/tree/main/src/api) hands a module,
 to send and inspect messages, and to try out the shared state API live. It is
-a single `index.html` (Alpine.js, water.css, CodeMirror), so it is also a small
-example to start a new module from.
+plain files without a build step (`index.html`, `style.css`, `script.js`; Alpine.js,
+water.css, CodeMirror), so it is also a small example to start a new module from.
 
 ![Screenshot](screenshot.png)
 

@@ -1,0 +1,375 @@
+/* faint lines and surfaces that work on water.css's light and dark theme */
+:root {
+  --line: rgba(127, 127, 127, 0.2);
+  --hover: rgba(127, 127, 127, 0.1);
+}
+
+/* fill the iframe instead of water.css's centred 800px column */
+body {
+  max-width: 100%;
+  margin: 0;
+  padding: 0 1rem 1rem;
+}
+
+.oi {
+  padding-right: 5px;
+}
+.muted {
+  opacity: 0.6;
+}
+.hint {
+  margin: 0.5rem 0;
+  font-size: small;
+  opacity: 0.7;
+}
+
+/* header and tabs stay visible while a panel scrolls */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 0.75rem;
+  background: var(--background-body);
+}
+
+/* header row from the design baseline */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+.title {
+  margin: 0;
+  font-size: 1.25em;
+  line-height: 1.2;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  font-size: small;
+}
+.status .label {
+  opacity: 0.7;
+}
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-weight: bold;
+  color: #fff;
+}
+/* dark enough for white text to clear WCAG AA */
+.badge.on {
+  background-color: #1f7a45;
+}
+.badge.wait {
+  background-color: #6b6b6b;
+}
+
+/* one row; scrolls sideways instead of wrapping in narrow iframes */
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+.tabs button {
+  flex: none;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.65;
+  /* water.css fades border colours; a tab switch should be instant */
+  transition: none;
+}
+.tabs button:hover {
+  opacity: 1;
+}
+/* water.css rings every focused button; keep the ring for keyboard focus only */
+.tabs button:focus {
+  box-shadow: none;
+}
+.tabs button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.tabs button[aria-selected='true'] {
+  border-bottom-color: currentColor;
+  font-weight: bold;
+  opacity: 1;
+}
+.count {
+  margin-left: 0.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--line);
+  font-size: 0.75em;
+  font-weight: normal;
+}
+
+main {
+  padding-top: 0.5rem;
+}
+
+/* small section labels inside a tab */
+h2.section {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.8em;
+  font-weight: bold;
+  opacity: 0.7;
+}
+h2.section .muted {
+  font-weight: normal;
+}
+
+/* key/value rows: muted label, plain value, faint divider */
+.kv {
+  margin: 0;
+}
+.kv > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.kv dt {
+  font-size: 0.85em;
+  opacity: 0.65;
+}
+.kv dd {
+  min-width: 0;
+  margin: 0;
+}
+.kv code {
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.muted code,
+code.muted {
+  font-style: italic;
+}
+code.ellipsis {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+/* multi-line JSON: a box only as wide as its content */
+.kv code.block,
+code.block {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--code);
+  white-space: pre;
+}
+/* pre is only a wrapper; the box is its code (water.css styles both) */
+pre {
+  margin: 0.25rem 0;
+  padding: 0;
+  background: none;
+}
+pre > code {
+  display: block;
+  overflow: auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+}
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.send label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 10rem;
+  margin: 0;
+  font-size: 0.85em;
+}
+.send input,
+.send select {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  font-size: 1rem;
+}
+.send button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  font-size: small;
+}
+.toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+}
+.toolbar input,
+.toolbar button {
+  margin: 0;
+}
+.toolbar button {
+  padding: 0.2rem 0.75rem;
+}
+
+/* lists of expandable rows: messages, people, rooms */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list > li {
+  border-bottom: 1px solid var(--line);
+}
+/* water.css makes details a shrink-wrapped flex column with a card look */
+.list details {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+/* `details > summary` and `[open]` to outrank water.css's summary rules */
+.list details > summary,
+.list details[open] > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.45rem 0.25rem;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+.list details > summary::-webkit-details-marker {
+  display: none;
+}
+.list details > summary::before {
+  content: '▸';
+  opacity: 0.6;
+  transition: transform 0.15s;
+}
+.list details[open] > summary::before {
+  transform: rotate(90deg);
+}
+.list details > summary:hover {
+  background: var(--hover);
+}
+/* water.css removes the outline; this replaces its underline as focus cue */
+.list details > summary:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+/* the expanded part, indented under the arrow */
+.list details > :not(summary) {
+  margin: 0 0 0.75rem 1.4rem;
+}
+.list details > .kv > div:last-child {
+  border-bottom: 0;
+}
+
+.message time {
+  padding: 0;
+  background: none;
+  font-family: monospace;
+  font-size: 0.85em;
+  opacity: 0.6;
+}
+.message .from {
+  opacity: 0.8;
+}
+.message .preview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: monospace;
+  font-size: 0.9em;
+  opacity: 0.6;
+}
+.user .role {
+  min-width: 4.5rem;
+  font-size: 0.85em;
+  opacity: 0.65;
+}
+
+/* Eval button with its hint on one line */
+.eval {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.eval button {
+  margin: 0;
+}
+.eval .hint {
+  margin: 0;
+}
+.eval-result,
+.room-state {
+  margin-top: 0.5rem;
+}
+.room-state > code {
+  max-height: 24rem;
+}
+
+/* status colours from the design baseline */
+.eval-result > code {
+  border-left: 4px solid #1f7a45;
+}
+.eval-result.failed > code {
+  border-left-color: #b8384a;
+}
+
+/* border in the monokai background, so the editor has no seam
+   in either water.css theme */
+.CodeMirror {
+  height: 240px;
+  margin-bottom: 0.5rem;
+  border: 1px solid #272822;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+@media (max-width: 30rem) {
+  .kv > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .message .preview,
+  .message time {
+    display: none;
+  }
+}
