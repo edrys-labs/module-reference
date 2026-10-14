@@ -21,32 +21,41 @@ role.
 
 ## What it shows
 
-**Room Data**: what `Edrys.onUpdate` delivers to the module: `Edrys.username`,
-the live user's display name and room, `Edrys.role`, and from `Edrys.module`
-the URL, `config`, the config of the current role (`studentConfig`,
-`teacherConfig` or `stationConfig`) and where the module is shown.
+The header shows whether Edrys is ready, and your role and room. Below it are
+three tabs; the last one you opened is remembered in your browser.
 
-**Room Messaging**
+**Data**: what `Edrys.onUpdate` delivers to the module.
 
-- *Send Messages*: sends `Edrys.sendMessage(subject, body)` to everyone in the
-  room, or to one user (`Edrys.sendMessage(subject, body, username)`).
-- *Received Messages*: lists the messages that arrive in the room with sender,
-  subject, body (objects are shown as JSON), sending module and time. By
-  default it listens with `Edrys.onMessage(handler, true)` (promiscuous), so it
-  shows messages from **all** modules in the room, which helps to debug how
-  modules talk to each other (e.g. an editor sending `execute` to a terminal).
-  Untick the checkbox to see only messages from this module's URL, which is
-  `onMessage`'s default. The newest 200 messages are kept.
+- *You*: `Edrys.username`, the live user's display name and room, and
+  `Edrys.role`.
+- *Module*: from `Edrys.module` the URL, where the module is shown, `config`
+  and the config of the current role (`studentConfig`, `teacherConfig` or
+  `stationConfig`).
+- *People*: everyone in the class (`Edrys.liveClass.users`), with role, room,
+  join time, raised hand and number of connections.
 
-**Other Class Data**
+**Messages**
 
-- *Editor*: a local (not synced) playground with an example of the state API:
+- Sends `Edrys.sendMessage(subject, body)` to everyone in the room, or to one
+  user (`Edrys.sendMessage(subject, body, username)`).
+- Lists the messages that arrive with time, sender (display name and
+  username), subject, body (objects are shown as JSON) and sending module.
+  The tab counts them. By default it listens with
+  `Edrys.onMessage(handler, true)` (promiscuous), so it shows messages from
+  **all** modules in the room, which helps to debug how modules talk to each
+  other (e.g. an editor sending `execute` to a terminal). Untick the checkbox
+  to see only messages from this module's URL, which is `onMessage`'s default.
+  The newest 200 messages are kept.
+
+**State**
+
+- *Playground*: a local (not synced) editor with an example of the state API:
   `getState` with `Map`, `Value` and `Awareness`, `updateState` transactions
   and `clearState`. **Eval** runs it and shows the value of the last line, or
   the error, below the editor.
-- *Live Rooms*: the state of every room, as JSON.
-- *Live Users*: everyone in the class, with role, room, join date, raised hand
-  and number of connections.
+- *Room state*: the live state of your room, as JSON. It updates for every
+  peer when anyone changes it.
+- *Other rooms*: the state of the other rooms, collapsed.
 
 Keep in mind that the room state is **one** Yjs Map per room, shared by all
 modules in that room. Prefix your keys with your module's name; the example
@@ -54,7 +63,7 @@ uses `reference.demo` and `reference.counter`.
 
 ## Configuration
 
-Everything you enter in the module's settings is displayed under *Room Data*,
+Everything you enter in the module's settings is displayed in the *Data* tab,
 so you can see how Edrys passes it on (JSON is parsed, anything else stays a
 string). The module declares a small `module-config` as an example of the
 settings form, one field per config with a different field type each. The
@@ -81,7 +90,7 @@ A `select` lists its choices in `options`:
       'level': {
         'type': 'select',
         'options': ['beginner', 'advanced'],
-        'hint': 'Example choice, shown to students under Student Config'
+        'hint': 'Example choice, shown to students in the Data tab'
       }
     }
   }"
