@@ -26,9 +26,11 @@
       href="https://edrys-labs.github.io/module/vendor/open-iconic/css/open-iconic.min.css"
     />
 
-    <!-- CodeMirror and Yjs dependencies -->
+    <!-- CodeMirror for the example editor -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js"></script>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css"
@@ -42,10 +44,12 @@
         // First, stringify the object normally to handle all JSON syntax
         let jsonString = JSON.stringify(obj, null, indent)
 
-        // Then replace escaped newlines with actual newlines while preserving indentation
-        jsonString = jsonString.replace(/\\n/g, '\n' + ' '.repeat(indent + 2))
-
-        return jsonString
+        // Then show escaped newlines in strings as real line breaks. Escaped
+        // backslashes are matched too and kept, so a literal "\n" (`\\n` in
+        // JSON) stays as it is.
+        return jsonString.replace(/\\\\|\\n/g, (escape) =>
+          escape === '\\n' ? '\n' + ' '.repeat(indent + 2) : escape
+        )
       }
     </script>
   </head>
@@ -80,25 +84,25 @@
                 <li><b>URL:</b> <code x-text="edrys.module.url"></code></li>
                 <li>
                   <b>Config:</b>
-                  <code x-text="prettyPrintJSON(edrys.module.config)"></code>
+                  <pre><code x-text="prettyPrintJSON(edrys.module.config)"></code></pre>
                 </li>
                 <li x-show="edrys.role == 'student'">
                   <b>Student Config:</b>
-                  <code
+                  <pre><code
                     x-text="prettyPrintJSON(edrys.module.studentConfig)"
-                  ></code>
+                  ></code></pre>
                 </li>
                 <li x-show="edrys.role == 'teacher'">
                   <b>Teacher Config:</b>
-                  <code
+                  <pre><code
                     x-text="prettyPrintJSON(edrys.module.teacherConfig)"
-                  ></code>
+                  ></code></pre>
                 </li>
                 <li x-show="edrys.role == 'station'">
                   <b>Station Config:</b>
-                  <code
+                  <pre><code
                     x-text="prettyPrintJSON(edrys.module.stationConfig)"
-                  ></code>
+                  ></code></pre>
                 </li>
                 <li>
                   <b>Module Shown In:</b>
@@ -167,9 +171,43 @@
 
           <h3>Received Messages</h3>
           <div
-            x-data="{ messages: [], seq: 0, promiscuous: true }"
-            x-init="$nextTick(() => {}); Edrys.onMessage((m) => { messages.unshift({ ...m, id: ++seq }) }, promiscuous)"
+            x-data="{
+              messages: [],
+              seq: 0,
+              max: 200,
+              promiscuous: true,
+              unsubscribe: null,
+              listen() {
+                if (this.unsubscribe) this.unsubscribe()
+                this.unsubscribe = Edrys.onMessage((m) => {
+                  this.messages.unshift({ ...m, id: ++this.seq })
+                  if (this.messages.length > this.max) this.messages.pop()
+                }, this.promiscuous)
+              },
+            }"
+            x-init="listen(); $watch('promiscuous', () => listen())"
           >
+            <div class="message-controls">
+              <label>
+                <input type="checkbox" x-model="promiscuous" />
+                Show messages from all modules (promiscuous)
+              </label>
+              <button
+                type="button"
+                x-show="messages.length"
+                @click="messages = []"
+              >
+                Clear
+              </button>
+            </div>
+            <p class="hint">
+              <code>Edrys.onMessage(handler)</code> only receives messages sent
+              by the same module URL. With
+              <code>Edrys.onMessage(handler, true)</code> it receives every
+              message in the room; filter by subject then. Only the newest
+              <span x-text="max"></span> messages are kept here.
+            </p>
+
             <em x-show="!messages.length">No messages received yet...</em>
 
             <template x-for="message in messages" :key="message.id">
@@ -183,9 +221,9 @@
                   <li><b>Subject:</b> <code x-text="message.subject"></code></li>
                   <li>
                     <b>Body:</b>
-                    <code
+                    <pre><code
                       x-text="typeof message.body === 'string' ? message.body : prettyPrintJSON(message.body)"
-                    ></code>
+                    ></code></pre>
                   </li>
                   <li><b>Module:</b> <code x-text="message.module"></code></li>
                   <li>
@@ -220,11 +258,23 @@
           <p>
             The editor below is a local playground (it is not synced): press
             <b>Eval</b> to run the snippet and watch <b>Live Rooms</b> change for
-            every peer in the room.
+            every peer in the room. The value of the last line, or the error,
+            is shown below the editor; <code>console</code> output goes to the
+            browser's devtools.
           </p>
 
-          <div id="editor" x-init="window.initEditor()"></div>
-          <button onclick="evalCode()">Eval</button>
+          <div x-data="{ result: null }">
+            <div id="editor" x-init="window.initEditor()"></div>
+            <button type="button" @click="result = evalCode()">
+              <span class="oi" data-glyph="media-play" aria-hidden="true"></span>
+              Eval
+            </button>
+            <pre
+              class="eval-result"
+              x-show="result"
+              :class="{ failed: result?.failed }"
+            ><code x-text="result?.text"></code></pre>
+          </div>
           <hr />
           <h3>Live Rooms</h3>
           <template
@@ -233,7 +283,7 @@
           >
             <details>
               <summary x-text="name"></summary>
-              <code><pre x-text="prettyPrintJSON(data)"></pre></code>
+              <pre><code x-text="prettyPrintJSON(data)"></code></pre>
             </details>
           </template>
 
@@ -303,6 +353,37 @@
         white-space: nowrap;
       }
 
+      .message-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        font-size: small;
+      }
+      .message-controls label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 0;
+      }
+      .message-controls input,
+      .message-controls button {
+        margin: 0;
+      }
+
+      .hint {
+        font-size: small;
+        opacity: 0.7;
+      }
+
+      /* status colours from the design baseline */
+      .eval-result {
+        border-left: 4px solid #1f7a45;
+      }
+      .eval-result.failed {
+        border-left-color: #b8384a;
+      }
+
       /* border in the monokai background, so the editor has no seam
          in either water.css theme */
       .CodeMirror {
@@ -316,11 +397,10 @@
     </style>
 
     <script>
-      // Initialize CodeMirror and Yjs binding
+      // The example editor: a local CodeMirror instance, not synced to peers
       let editor
 
       window.initEditor = () => {
-        // Initialize CodeMirror
         editor = CodeMirror(document.getElementById('editor'), {
           mode: 'javascript',
           theme: 'monokai',
@@ -354,15 +434,27 @@ Edrys.getState('reference.counter', 'Value', 12)
 // clear the value
 // Edrys.clearState('reference.counter')
 
-// use this to get the entire Map of the room
-let roomState = Edrys.getState()
-console.dir("The Room-State",roomState.toJSON())`,
+// get the entire Map of the room; the value of
+// the last line is shown below the editor
+Edrys.getState().toJSON()`,
         })
       }
 
-      // Eval function for the button
+      // Runs the editor content; returns what to show below the editor
       function evalCode() {
-        eval(editor.getValue())
+        let result
+        try {
+          result = eval(editor.getValue())
+        } catch (e) {
+          return { failed: true, text: `${e.name}: ${e.message}` }
+        }
+        if (result === undefined) return { failed: false, text: 'Done.' }
+        try {
+          return { failed: false, text: prettyPrintJSON(result) }
+        } catch (e) {
+          // not serialisable, e.g. a Yjs type with circular references
+          return { failed: false, text: String(result) }
+        }
       }
     </script>
   </body>
