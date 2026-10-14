@@ -211,14 +211,21 @@
         to which you can add more
         <a target="_blank" href="https://docs.yjs.dev/api/shared-types"
           >shared data types</a
-        >, which is then synced with all other peers in the room. Each module
-        can only access and modify its own room-state. Additionally you can also
-        access a global
+        >, which is then synced with all other peers in the room. There is one
+        such Map per room, shared by <b>all modules</b> in that room, so prefix
+        your keys with your module's name (e.g. <code>reference.demo</code>) to
+        avoid overwriting another module's state. Additionally you can get an
         <a target="_blank" href="https://docs.yjs.dev/api/about-awareness"
           >awareness</a
         >
-        object, which can be used to share editor states like cursor positions,
-        selections, etc.
+        object per key and room, which can be used to share editor states like
+        cursor positions, selections, etc.
+
+        <p>
+          The editor below is a local playground (it is not synced): press
+          <b>Eval</b> to run the snippet and watch <b>Live Rooms</b> change for
+          every peer in the room.
+        </p>
 
         <div id="editor" x-init="window.initEditor()"></div>
         <button onclick="evalCode()">Eval</button>
@@ -290,10 +297,13 @@
           autoCloseBrackets: true,
           matchBrackets: true,
           tabSize: 2,
-          value: `// Add a map and insert two values
-let state = Edrys.getState('name', 'Map')
+          value: `// All modules in a room share one state Map,
+// so prefix keys with your module's name.
 
-// These methods performs a transaction, otherwise
+// Add a map and insert two values
+let state = Edrys.getState('reference.demo', 'Map')
+
+// This performs one transaction, otherwise
 // the onUpdate event would be triggered on every change
 Edrys.updateState(() => {
     state.set('option', 12)
@@ -301,17 +311,17 @@ Edrys.updateState(() => {
 })
 
 // create a sharable awareness state
-let awareness = Edrys.getState("name", "Awareness")
+let awareness = Edrys.getState('reference.demo', 'Awareness')
 
-// create a new value, this will return undefined, if this
-// value has not been set before, or return the value itself
-console.log("Get Value =>", Edrys.getState("value", "Value"))
+// read a value, this returns undefined if it
+// has not been set before, or the value itself
+console.log('Get Value =>', Edrys.getState('reference.counter', 'Value'))
 
 // update or initialize the value directly by passing a new value
-Edrys.getState("value", "Value", 12)
+Edrys.getState('reference.counter', 'Value', 12)
 
 // clear the value
-// Edrys.clearState("id")
+// Edrys.clearState('reference.counter')
 
 // use this to get the entire Map of the room
 let roomState = Edrys.getState()
