@@ -6,7 +6,11 @@ to send and inspect messages, and to try out the shared state API live. It is
 plain files without a build step (`index.html`, `style.css`, `script.js`; Alpine.js,
 water.css, CodeMirror), so it is also a small example to start a new module from.
 
-![Screenshot](screenshot.png)
+![The Messages tab with a received message opened: sender, subject, JSON body, module and time](screenshot.png)
+
+The module follows the classroom's light or dark theme (the operating system's when opened on its own): it loads
+the shared [edrys-module.css](https://edrys-labs.github.io/module/edrys-module.css) after water.css, and its example
+editor takes the `--edrys-*` code colours from it (`.cm-s-edrys` in `style.css`).
 
 ## Usage
 

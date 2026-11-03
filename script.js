@@ -145,7 +145,8 @@ let editor
 window.initEditor = () => {
   editor = CodeMirror(document.getElementById('editor'), {
     mode: 'javascript',
-    theme: 'monokai',
+    // colours in style.css (.cm-s-edrys), from the classroom's theme
+    theme: 'edrys',
     lineNumbers: true,
     autoCloseBrackets: true,
     matchBrackets: true,

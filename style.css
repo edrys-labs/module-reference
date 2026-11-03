@@ -1,14 +1,14 @@
-/* faint lines and surfaces that work on water.css's light and dark theme */
+/* lines and surfaces from edrys-module.css, in the classroom's theme */
 :root {
-  --line: rgba(127, 127, 127, 0.2);
-  --hover: rgba(127, 127, 127, 0.1);
+  --line: var(--edrys-line);
+  --hover: var(--edrys-code-bg);
 }
 
 /* fill the iframe instead of water.css's centred 800px column */
 body {
   max-width: 100%;
   margin: 0;
-  padding: 0 1rem 1rem;
+  padding: 0 16px 16px;
 }
 
 .oi {
@@ -28,46 +28,20 @@ body {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding-top: 0.75rem;
-  background: var(--background-body);
+  background: var(--edrys-bg);
 }
 
-/* header row from the design baseline */
+/* the status bar: no title inside the module, the frame shows its name */
 .header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  margin-bottom: 0.5rem;
+  gap: 8px;
+  min-height: 40px;
 }
-.title {
-  margin: 0;
-  font-size: 1.25em;
-  line-height: 1.2;
-}
-.status {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-  font-size: small;
-}
-.status .label {
-  opacity: 0.7;
-}
-.badge {
-  display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-weight: bold;
-  color: #fff;
-}
-/* dark enough for white text to clear WCAG AA */
-.badge.on {
-  background-color: #1f7a45;
-}
-.badge.wait {
-  background-color: #6b6b6b;
+.header .label {
+  color: var(--edrys-muted);
+  font-size: 12px;
 }
 
 /* one row; scrolls sideways instead of wrapping in narrow iframes */
@@ -89,7 +63,9 @@ body {
   /* water.css fades border colours; a tab switch should be instant */
   transition: none;
 }
-.tabs button:hover {
+.tabs button:hover,
+.tabs button:hover:not(:disabled) {
+  background: none;
   opacity: 1;
 }
 /* water.css rings every focused button; keep the ring for keyboard focus only */
@@ -100,8 +76,8 @@ body {
   box-shadow: inset 0 0 0 2px var(--focus);
 }
 .tabs button[aria-selected='true'] {
-  border-bottom-color: currentColor;
-  font-weight: bold;
+  border-bottom-color: var(--edrys-primary);
+  font-weight: 600;
   opacity: 1;
 }
 .count {
@@ -206,14 +182,18 @@ pre > code {
   margin: 0;
   font-size: 0.85em;
 }
+/* fields and button share one height, so they line up */
 .send input,
 .send select {
   box-sizing: border-box;
   width: 100%;
+  height: 36px;
   margin: 0;
-  font-size: 1rem;
+  padding: 0 10px;
+  font-size: 14px;
 }
 .send button {
+  height: 36px;
   margin: 0;
   white-space: nowrap;
 }
@@ -345,22 +325,64 @@ pre > code {
   max-height: 24rem;
 }
 
-/* status colours from the design baseline */
 .eval-result > code {
-  border-left: 4px solid #1f7a45;
+  border-left: 4px solid var(--edrys-ok);
 }
 .eval-result.failed > code {
-  border-left-color: #b8384a;
+  border-left-color: var(--edrys-error);
 }
 
-/* border in the monokai background, so the editor has no seam
-   in either water.css theme */
 .CodeMirror {
   height: 240px;
   margin-bottom: 0.5rem;
-  border: 1px solid #272822;
-  border-radius: 6px;
+  border: 1px solid var(--edrys-field-line);
+  border-radius: 8px;
+  font: 400 12px/1.55 var(--edrys-mono);
   resize: vertical;
+}
+
+/* the example editor in the classroom's colours (theme: 'edrys' in script.js) */
+.cm-s-edrys.CodeMirror {
+  background: var(--edrys-field);
+  color: var(--edrys-code-text);
+}
+.cm-s-edrys .CodeMirror-gutters {
+  border-right: 1px solid var(--edrys-line);
+  background: var(--edrys-field);
+}
+.cm-s-edrys .CodeMirror-linenumber {
+  color: var(--edrys-line-number);
+}
+.cm-s-edrys .CodeMirror-cursor {
+  border-left-color: var(--edrys-code-text);
+}
+.cm-s-edrys div.CodeMirror-selected,
+.cm-s-edrys.CodeMirror-focused div.CodeMirror-selected {
+  background: var(--edrys-selection);
+}
+.cm-s-edrys .CodeMirror-matchingbracket {
+  outline: 1px solid var(--edrys-field-line);
+  color: inherit !important;
+}
+.cm-s-edrys .cm-keyword,
+.cm-s-edrys .cm-def {
+  color: var(--edrys-keyword);
+}
+.cm-s-edrys .cm-number,
+.cm-s-edrys .cm-atom {
+  color: var(--edrys-number);
+}
+.cm-s-edrys .cm-string {
+  color: var(--edrys-on-warn-pill);
+}
+.cm-s-edrys .cm-comment {
+  color: var(--edrys-muted);
+  font-style: italic;
+}
+.cm-s-edrys .cm-variable,
+.cm-s-edrys .cm-property,
+.cm-s-edrys .cm-operator {
+  color: var(--edrys-code-text);
 }
 
 @media (max-width: 30rem) {

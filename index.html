@@ -56,6 +56,10 @@
       rel="stylesheet"
       href="https://edrys-labs.github.io/module/vendor/open-iconic/css/open-iconic.min.css"
     />
+    <link
+      rel="stylesheet"
+      href="https://edrys-labs.github.io/module/edrys-module.css"
+    />
 
     <!-- CodeMirror for the example editor; integrity: this page runs on the
          origin of edrys, a changed CDN file must not run here -->
@@ -85,12 +89,6 @@
       integrity="sha384-zaeBlB/vwYsDRSlFajnDd7OydJ0cWk+c2OWybl3eSUf6hW2EbhlCsQPqKr3gkznT"
       crossorigin="anonymous"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css"
-      integrity="sha384-05WuhgjXiqmZzcQ3vQRQ39HN356Yqb+SnhvELzFtpwS5b2IlqE8QsOO5LCSJ2znj"
-      crossorigin="anonymous"
-    />
     <link rel="stylesheet" href="style.css" />
     <script src="script.js"></script>
   </head>
@@ -98,20 +96,18 @@
   <body x-data="reference">
     <header class="top">
       <div class="header">
-        <h1 class="title">Edrys Reference Module</h1>
-        <div class="status">
-          <span
-            id="badge"
-            class="badge"
-            :class="edrys ? 'on' : 'wait'"
-            x-text="edrys ? 'ready' : 'waiting…'"
-          ></span>
-          <span
-            class="label"
-            x-show="edrys"
-            x-text="edrys && `${edrys.role} · ${edrys.liveUser?.room}`"
-          ></span>
-        </div>
+        <span
+          id="badge"
+          class="edrys-pill"
+          :class="edrys ? 'ok' : ''"
+          role="status"
+          x-text="edrys ? 'ready' : 'waiting…'"
+        ></span>
+        <span
+          class="label"
+          x-show="edrys"
+          x-text="edrys && `${edrys.role} · ${edrys.liveUser?.room}`"
+        ></span>
       </div>
 
       <nav
@@ -308,7 +304,7 @@
                 </template>
               </select>
             </label>
-            <button type="submit">
+            <button type="submit" class="primary">
               <span class="oi" data-glyph="arrow-thick-right" aria-hidden="true"></span>
               Send message
             </button>
