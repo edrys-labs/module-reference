@@ -58,6 +58,11 @@ document.addEventListener('alpine:init', () => {
       })
     },
 
+    // displayName is the short ID; username is a chosen name, or null, and isn't unique
+    userLabel(user) {
+      return [user?.username, user?.displayName].filter(Boolean).join(' · ')
+    },
+
     // re-registered when promiscuous changes, with onMessage's unsubscribe
     listen() {
       if (this.unsubscribe) this.unsubscribe()
@@ -67,7 +72,7 @@ document.addEventListener('alpine:init', () => {
         this.messages.unshift({
           ...m,
           id: ++this.seq,
-          fromName: sender?.displayName || m.from,
+          fromName: this.userLabel(sender) || m.from,
         })
         if (this.messages.length > this.max) this.messages.pop()
       }, this.promiscuous)

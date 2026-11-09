@@ -30,8 +30,8 @@ three tabs; the last one you opened is remembered in your browser.
 
 **Data**: what `Edrys.onUpdate` delivers to the module.
 
-- *You*: `Edrys.username`, the live user's display name and room, and
-  `Edrys.role`.
+- *You*: `Edrys.username`, the live user's display name (the short ID), chosen
+  name (`username`, or none) and room, and `Edrys.role`.
 - *Module*: from `Edrys.module` the URL, where the module is shown, `config`
   and the config of the current role (`studentConfig`, `teacherConfig` or
   `stationConfig`).

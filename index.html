@@ -162,6 +162,10 @@
               <dd><code x-text="edrys.liveUser?.displayName"></code></dd>
             </div>
             <div>
+              <dt>Chosen name</dt>
+              <dd><code id="chosen-name" x-text="edrys.liveUser?.username ?? 'none'"></code></dd>
+            </div>
+            <div>
               <dt>Room</dt>
               <dd><code x-text="edrys.liveUser?.room"></code></dd>
             </div>
@@ -221,7 +225,7 @@
                 <details class="user">
                   <summary>
                     <span class="role" x-text="roleLabel(user.role)"></span>
-                    <b x-text="user.displayName"></b>
+                    <b x-text="userLabel(user)"></b>
                     <span class="muted" x-text="user.room"></span>
                   </summary>
                   <dl class="kv">
@@ -299,7 +303,7 @@
                 <template x-for="user in otherUsers()" :key="user.name">
                   <option
                     :value="user.name"
-                    x-text="`${user.displayName} (${user.role})`"
+                    x-text="`${userLabel(user)} (${user.role})`"
                   ></option>
                 </template>
               </select>
