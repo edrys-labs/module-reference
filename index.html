@@ -9,6 +9,10 @@
       name="description"
       content="A reference module to help with development: shows what the Edrys API hands a module, sends and lists messages, and runs state examples. <a href='https://github.com/edrys-labs/module-reference' target='_blank'>GitHub</a>"
     />
+    <meta name="description" lang="de" content="Ein Referenzmodul für die Entwicklung: zeigt, was die Edrys-API einem Modul übergibt, sendet und listet Nachrichten und führt Beispiele zum Zustand aus. <a href='https://github.com/edrys-labs/module-reference' target='_blank'>GitHub</a>" />
+    <meta name="description" lang="uk" content="Довідковий модуль для розробки: показує, що Edrys API передає модулю, надсилає й показує повідомлення та запускає приклади роботи зі станом. <a href='https://github.com/edrys-labs/module-reference' target='_blank'>GitHub</a>" />
+    <meta name="description" lang="ar" content="وحدة مرجعية للمساعدة في التطوير: تعرض ما تقدمه واجهة Edrys البرمجية للوحدة، وترسل الرسائل وتعرضها، وتشغّل أمثلة على الحالة. <a href='https://github.com/edrys-labs/module-reference' target='_blank'>GitHub</a>" />
+    <meta name="description" lang="es" content="Un módulo de referencia para el desarrollo: muestra lo que la API de Edrys entrega a un módulo, envía y lista mensajes y ejecuta ejemplos de estado. <a href='https://github.com/edrys-labs/module-reference' target='_blank'>GitHub</a>" />
     <meta name="show-in" content="*" />
     <!-- example settings form; the values are shown in the Data tab -->
     <meta
@@ -17,26 +21,54 @@
         'config': {
           'note': {
             'type': 'text-area',
-            'hint': 'Any text, shown to every role in the Data tab'
+            'label': { 'en': 'Note', 'de': 'Notiz', 'uk': 'Нотатка', 'ar': 'ملاحظة', 'es': 'Nota' },
+            'hint': {
+              'en': 'Any text, shown to every role in the Data tab',
+              'de': 'Beliebiger Text, wird allen Rollen im Tab Daten angezeigt',
+              'uk': 'Будь-який текст, показується всім ролям на вкладці Дані',
+              'ar': 'أي نص، يظهر لجميع الأدوار في تبويب البيانات',
+              'es': 'Cualquier texto, se muestra a todos los roles en la pestaña Datos'
+            }
           }
         },
         'studentConfig': {
           'level': {
             'type': 'select',
             'options': ['beginner', 'advanced'],
-            'hint': 'Example choice, shown to students in the Data tab'
+            'label': { 'en': 'Level', 'de': 'Niveau', 'uk': 'Рівень', 'ar': 'المستوى', 'es': 'Nivel' },
+            'hint': {
+              'en': 'Example choice, shown to students in the Data tab',
+              'de': 'Beispielauswahl, wird Studierenden im Tab Daten angezeigt',
+              'uk': 'Приклад вибору, показується студентам на вкладці Дані',
+              'ar': 'اختيار تجريبي، يظهر للطلاب في تبويب البيانات',
+              'es': 'Opción de ejemplo, se muestra a los estudiantes en la pestaña Datos'
+            }
           }
         },
         'teacherConfig': {
           'verbose': {
             'type': 'boolean',
-            'hint': 'Example flag, shown to teachers in the Data tab'
+            'label': { 'en': 'Verbose', 'de': 'Ausführlich', 'uk': 'Докладно', 'ar': 'تفصيلي', 'es': 'Detallado' },
+            'hint': {
+              'en': 'Example flag, shown to teachers in the Data tab',
+              'de': 'Beispielschalter, wird Lehrkräften im Tab Daten angezeigt',
+              'uk': 'Приклад перемикача, показується викладачам на вкладці Дані',
+              'ar': 'خيار تجريبي، يظهر للمعلمين في تبويب البيانات',
+              'es': 'Interruptor de ejemplo, se muestra a los docentes en la pestaña Datos'
+            }
           }
         },
         'stationConfig': {
           'bench': {
             'type': 'number',
-            'hint': 'Example number (e.g. the lab bench), shown to stations in the Data tab'
+            'label': { 'en': 'Bench', 'de': 'Arbeitsplatz', 'uk': 'Робоче місце', 'ar': 'طاولة العمل', 'es': 'Puesto' },
+            'hint': {
+              'en': 'Example number (e.g. the lab bench), shown to stations in the Data tab',
+              'de': 'Beispielzahl (z. B. der Laborplatz), wird Stationen im Tab Daten angezeigt',
+              'uk': 'Приклад числа (напр. робоче місце в лабораторії), показується станціям на вкладці Дані',
+              'ar': 'رقم تجريبي (مثل طاولة المختبر)، يظهر للمحطات في تبويب البيانات',
+              'es': 'Número de ejemplo (p. ej. el puesto del laboratorio), se muestra a las estaciones en la pestaña Datos'
+            }
           }
         }
       }"
@@ -90,6 +122,7 @@
       crossorigin="anonymous"
     />
     <link rel="stylesheet" href="style.css" />
+    <script src="i18n.js"></script>
     <script src="script.js"></script>
   </head>
 
@@ -101,7 +134,7 @@
           class="edrys-pill"
           :class="edrys ? 'ok' : ''"
           role="status"
-          x-text="edrys ? 'ready' : 'waiting…'"
+          x-text="edrys ? t('ready') : t('waiting')"
         ></span>
         <span
           class="label"
@@ -113,28 +146,28 @@
       <nav
         class="tabs"
         role="tablist"
-        aria-label="Sections"
+        :aria-label="t('sections')"
         @keydown.right.prevent="move(1)"
         @keydown.left.prevent="move(-1)"
       >
-        <template x-for="t in tabs" :key="t.id">
+        <template x-for="item in tabs" :key="item.id">
           <button
             type="button"
             role="tab"
-            :id="'tab-' + t.id"
-            :aria-selected="tab === t.id"
-            :aria-controls="'panel-' + t.id"
-            :tabindex="tab === t.id ? 0 : -1"
-            @click="tab = t.id"
+            :id="'tab-' + item.id"
+            :aria-selected="tab === item.id"
+            :aria-controls="'panel-' + item.id"
+            :tabindex="tab === item.id ? 0 : -1"
+            @click="tab = item.id"
           >
-            <span x-text="t.label"></span>
-            <span class="count" x-show="count(t.id)" x-text="count(t.id)"></span>
+            <span x-text="t('tab_' + item.id)"></span>
+            <span class="count" x-show="count(item.id)" x-text="count(item.id)"></span>
           </button>
         </template>
       </nav>
     </header>
 
-    <p x-show="!edrys" class="muted"><em>Waiting for Edrys…</em></p>
+    <p x-show="!edrys" class="muted"><em x-text="t('waitingForEdrys')">Waiting for Edrys…</em></p>
 
     <template x-if="!!edrys">
       <main>
@@ -145,10 +178,10 @@
           aria-labelledby="tab-data"
           x-show="tab === 'data'"
         >
-          <h2 class="section">You</h2>
+          <h2 class="section" x-text="t('you')">You</h2>
           <dl class="kv">
             <div>
-              <dt>Username</dt>
+              <dt x-text="t('username')">Username</dt>
               <dd>
                 <code
                   class="ellipsis"
@@ -158,27 +191,27 @@
               </dd>
             </div>
             <div>
-              <dt>Display name</dt>
+              <dt x-text="t('displayName')">Display name</dt>
               <dd><code x-text="edrys.liveUser?.displayName"></code></dd>
             </div>
             <div>
-              <dt>Chosen name</dt>
-              <dd><code id="chosen-name" x-text="edrys.liveUser?.username ?? 'none'"></code></dd>
+              <dt x-text="t('chosenName')">Chosen name</dt>
+              <dd><code id="chosen-name" x-text="edrys.liveUser?.username ?? t('none')"></code></dd>
             </div>
             <div>
-              <dt>Room</dt>
+              <dt x-text="t('room')">Room</dt>
               <dd><code x-text="edrys.liveUser?.room"></code></dd>
             </div>
             <div>
-              <dt>Role</dt>
+              <dt x-text="t('role')">Role</dt>
               <dd><code x-text="edrys.role"></code></dd>
             </div>
           </dl>
 
-          <h2 class="section">Module</h2>
+          <h2 class="section" x-text="t('module')">Module</h2>
           <dl class="kv">
             <div>
-              <dt>URL</dt>
+              <dt x-text="t('url')">URL</dt>
               <dd>
                 <code
                   class="ellipsis"
@@ -188,7 +221,7 @@
               </dd>
             </div>
             <div>
-              <dt>Shown in</dt>
+              <dt x-text="t('shownIn')">Shown in</dt>
               <dd>
                 <code
                   x-text="edrys.module.showInCustom || (edrys.module.showIn || []).join(', ')"
@@ -196,7 +229,7 @@
               </dd>
             </div>
             <div>
-              <dt>Config</dt>
+              <dt x-text="t('config')">Config</dt>
               <dd>
                 <code
                   :class="{ block: isBlock(edrys.module.config), muted: isEmpty(edrys.module.config) }"
@@ -206,7 +239,7 @@
             </div>
             <!-- only the current role's config: studentConfig, teacherConfig or stationConfig -->
             <div>
-              <dt x-text="roleLabel(edrys.role) + ' config'"></dt>
+              <dt x-text="t('roleConfig', { role: roleLabel(edrys.role) })"></dt>
               <dd>
                 <code
                   :class="{ block: isBlock(edrys.module[edrys.role + 'Config']), muted: isEmpty(edrys.module[edrys.role + 'Config']) }"
@@ -217,7 +250,7 @@
           </dl>
 
           <h2 class="section">
-            People <span class="count" x-text="users().length"></span>
+            <span x-text="t('people')">People</span> <span class="count" x-text="users().length"></span>
           </h2>
           <ul class="list">
             <template x-for="user in users()" :key="user.name">
@@ -230,7 +263,7 @@
                   </summary>
                   <dl class="kv">
                     <div>
-                      <dt>Username</dt>
+                      <dt x-text="t('username')">Username</dt>
                       <dd>
                         <code
                           class="ellipsis"
@@ -240,25 +273,25 @@
                       </dd>
                     </div>
                     <div>
-                      <dt>Room</dt>
+                      <dt x-text="t('room')">Room</dt>
                       <dd><code x-text="user.room"></code></dd>
                     </div>
                     <div>
-                      <dt>Role</dt>
+                      <dt x-text="t('role')">Role</dt>
                       <dd><code x-text="user.role"></code></dd>
                     </div>
                     <div>
-                      <dt>Joined</dt>
+                      <dt x-text="t('joined')">Joined</dt>
                       <dd>
                         <code x-text="new Date(user.dateJoined).toLocaleString()"></code>
                       </dd>
                     </div>
                     <div>
-                      <dt>Hand raised</dt>
-                      <dd><code x-text="user.handRaised ? 'yes' : 'no'"></code></dd>
+                      <dt x-text="t('handRaised')">Hand raised</dt>
+                      <dd><code x-text="user.handRaised ? t('yes') : t('no')"></code></dd>
                     </div>
                     <div>
-                      <dt>Connections</dt>
+                      <dt x-text="t('connections')">Connections</dt>
                       <dd><code x-text="user.connections?.length ?? 0"></code></dd>
                     </div>
                   </dl>
@@ -277,29 +310,29 @@
         >
           <form class="send" @submit.prevent="sendMessage()">
             <label>
-              Subject
+              <span x-text="t('subject')">Subject</span>
               <input
                 type="text"
                 required
                 minlength="1"
-                placeholder="e.g. execute"
+                :placeholder="t('subjectPlaceholder')"
                 x-model="send.subject"
               />
             </label>
             <label>
-              Body
+              <span x-text="t('body')">Body</span>
               <input
                 type="text"
                 required
                 minlength="1"
-                placeholder="message text"
+                :placeholder="t('bodyPlaceholder')"
                 x-model="send.body"
               />
             </label>
             <label>
-              To
+              <span x-text="t('to')">To</span>
               <select x-model="send.recipient">
-                <option value="all">everyone</option>
+                <option value="all" x-text="t('everyone')">everyone</option>
                 <template x-for="user in otherUsers()" :key="user.name">
                   <option
                     :value="user.name"
@@ -310,28 +343,23 @@
             </label>
             <button type="submit" class="primary">
               <span class="oi" data-glyph="arrow-thick-right" aria-hidden="true"></span>
-              Send message
+              <span x-text="t('sendMessage')">Send message</span>
             </button>
           </form>
 
           <div class="toolbar">
             <label>
               <input type="checkbox" x-model="promiscuous" />
-              Messages from all modules (promiscuous)
+              <span x-text="t('promiscuous')">Messages from all modules (promiscuous)</span>
             </label>
-            <button type="button" x-show="messages.length" @click="messages = []">
+            <button type="button" x-show="messages.length" @click="messages = []" x-text="t('clear')">
               Clear
             </button>
           </div>
-          <p class="hint">
-            <code>Edrys.onMessage(handler)</code> only receives messages from the
-            same module URL; <code>Edrys.onMessage(handler, true)</code> receives
-            every message in the room, so filter by subject. The newest
-            <span x-text="max"></span> messages are kept.
-          </p>
+          <p class="hint" x-html="t('messagesHint', { max })"></p>
 
           <p x-show="!messages.length" class="muted">
-            <em>No messages received yet...</em>
+            <em x-text="t('noMessages')">No messages received yet...</em>
           </p>
 
           <ul class="list">
@@ -346,11 +374,11 @@
                   </summary>
                   <dl class="kv">
                     <div>
-                      <dt>From</dt>
+                      <dt x-text="t('from')">From</dt>
                       <dd><code x-text="message.fromName"></code></dd>
                     </div>
                     <div>
-                      <dt>Sender username</dt>
+                      <dt x-text="t('senderUsername')">Sender username</dt>
                       <dd>
                         <code
                           class="ellipsis"
@@ -360,15 +388,15 @@
                       </dd>
                     </div>
                     <div>
-                      <dt>Subject</dt>
+                      <dt x-text="t('subject')">Subject</dt>
                       <dd><code x-text="message.subject"></code></dd>
                     </div>
                     <div>
-                      <dt>Body</dt>
+                      <dt x-text="t('body')">Body</dt>
                       <dd><code class="block" x-text="body(message.body)"></code></dd>
                     </div>
                     <div>
-                      <dt>Module</dt>
+                      <dt x-text="t('module')">Module</dt>
                       <dd>
                         <code
                           class="ellipsis"
@@ -378,7 +406,7 @@
                       </dd>
                     </div>
                     <div>
-                      <dt>Received</dt>
+                      <dt x-text="t('received')">Received</dt>
                       <dd>
                         <code x-text="new Date(message.date).toISOString()"></code>
                       </dd>
@@ -397,49 +425,31 @@
           aria-labelledby="tab-state"
           x-show="tab === 'state'"
         >
-          <p class="hint">
-            The room state is a
-            <a target="_blank" href="https://docs.yjs.dev/api/shared-types/y.map"
-              >Yjs Map</a
-            >
-            of
-            <a target="_blank" href="https://docs.yjs.dev/api/shared-types"
-              >shared types</a
-            >, synced with every peer in the room. There is one such Map per room,
-            shared by <b>all modules</b> in it, so prefix your keys with your
-            module's name (e.g. <code>reference.demo</code>). An
-            <a target="_blank" href="https://docs.yjs.dev/api/about-awareness"
-              >awareness</a
-            >
-            object per key and room shares cursors, selections, etc.
-          </p>
+          <p class="hint" x-html="t('stateHint')"></p>
 
-          <h2 class="section">Playground <span class="muted">(local, not synced)</span></h2>
+          <h2 class="section"><span x-text="t('playground')">Playground</span> <span class="muted" x-text="t('localNotSynced')">(local, not synced)</span></h2>
           <div id="editor" x-init="initEditor()"></div>
           <div class="eval">
             <button type="button" @click="result = evalCode()">
               <span class="oi" data-glyph="media-play" aria-hidden="true"></span>
-              Eval
+              <span x-text="t('eval')">Eval</span>
             </button>
-            <span class="hint">
-              Shows the value of the last line, or the error;
-              <code>console</code> output goes to the devtools.
-            </span>
+            <span class="hint" x-html="t('evalHint')"></span>
           </div>
           <pre
             class="eval-result"
             x-show="result"
             :class="{ failed: result?.failed }"
-          ><code x-text="result?.text"></code></pre>
+          ><code x-text="result?.done ? t('done') : result?.text"></code></pre>
 
           <h2 class="section">
-            Room state <span class="muted" x-text="edrys.liveUser?.room"></span>
+            <span x-text="t('roomState')">Room state</span> <span class="muted" x-text="edrys.liveUser?.room"></span>
           </h2>
           <pre class="room-state"><code x-text="prettyPrintJSON(roomState())"></code></pre>
 
           <template x-if="otherRooms().length">
             <div>
-              <h2 class="section">Other rooms</h2>
+              <h2 class="section" x-text="t('otherRooms')">Other rooms</h2>
               <ul class="list">
                 <template x-for="[name, data] of otherRooms()" :key="name">
                   <li>
@@ -448,7 +458,7 @@
                         <b x-text="name"></b>
                         <span
                           class="muted"
-                          x-text="Object.keys(data || {}).length + ' keys'"
+                          x-text="t('keys', { n: Object.keys(data || {}).length })"
                         ></span>
                       </summary>
                       <pre><code x-text="prettyPrintJSON(data)"></code></pre>

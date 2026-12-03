@@ -20,11 +20,7 @@ document.addEventListener('alpine:init', () => {
   Alpine.data('reference', () => ({
     edrys: undefined,
 
-    tabs: [
-      { id: 'data', label: 'Data' },
-      { id: 'messages', label: 'Messages' },
-      { id: 'state', label: 'State' },
-    ],
+    tabs: [{ id: 'data' }, { id: 'messages' }, { id: 'state' }],
     tab: 'data',
 
     send: { subject: '', body: '', recipient: 'all' },
@@ -37,6 +33,9 @@ document.addEventListener('alpine:init', () => {
 
     result: null,
 
+    // set from Edrys.onLanguage, so the template redraws its texts
+    language: (window.Edrys?.language || 'en').split('-')[0],
+
     init() {
       try {
         const saved = localStorage.getItem(TAB_KEY)
@@ -47,6 +46,9 @@ document.addEventListener('alpine:init', () => {
         this.edrys = { ...e }
       })
       this.listen()
+      Edrys.onLanguage?.((language) => {
+        this.language = (language || 'en').split('-')[0]
+      })
 
       this.$watch('promiscuous', () => this.listen())
       this.$watch('tab', (tab) => {
@@ -56,6 +58,10 @@ document.addEventListener('alpine:init', () => {
         // CodeMirror measures itself wrong while its tab is hidden
         if (tab === 'state') this.$nextTick(() => editor?.refresh())
       })
+    },
+
+    t(key, vars = {}) {
+      return translate(this.language, key, vars)
     },
 
     // displayName is the short ID; username is a chosen name, or null, and isn't unique
@@ -117,8 +123,10 @@ document.addEventListener('alpine:init', () => {
       return this.users().filter((u) => u.name !== this.edrys.username)
     },
 
+    // known roles in the user's language, others as they are
     roleLabel(role) {
-      return role ? role[0].toUpperCase() + role.slice(1) : ''
+      if (!role) return ''
+      return TEXTS.en['role_' + role] ? this.t('role_' + role) : role[0].toUpperCase() + role.slice(1)
     },
 
     // a config value as Edrys hands it over: parsed JSON, a string, or empty
@@ -129,7 +137,7 @@ document.addEventListener('alpine:init', () => {
       return !!value && typeof value === 'object'
     },
     show(value) {
-      return this.isEmpty(value) ? 'none' : prettyPrintJSON(value)
+      return this.isEmpty(value) ? this.t('none') : prettyPrintJSON(value)
     },
 
     body(value) {
@@ -198,7 +206,8 @@ function evalCode() {
   } catch (e) {
     return { failed: true, text: `${e.name}: ${e.message}` }
   }
-  if (result === undefined) return { failed: false, text: 'Done.' }
+  // the template shows t('done'), in the current language
+  if (result === undefined) return { failed: false, done: true }
   try {
     return { failed: false, text: prettyPrintJSON(result) }
   } catch (e) {
